@@ -1,0 +1,13 @@
+__pycache__/
+preview/obj/
+preview/out/
+# never commit these
+*.log
+.env
+env
+agents.json
+nvs*
+*-backup*/
+factory-*.bin
+.config.yaml
+model.pt

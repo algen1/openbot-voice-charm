@@ -1,0 +1,39 @@
+# Replace YOUR_SERVER_IP before running install.sh. The script fills in CHANGE_ME_BRIDGE_KEY by itself.
+server:
+  websocket: ws://YOUR_SERVER_IP:8000/xiaozhi/v1/
+  vision_explain: http://YOUR_SERVER_IP:8003/mcp/vision/explain
+  timezone_offset: +0
+  auth:
+    enabled: true
+    allowed_devices: []
+prompt: You are a short, friendly voice assistant.   # the bridge does not forward this
+end_prompt:
+  enable: false        # otherwise a goodbye instruction goes to the agent after silence
+exit_commands:
+  - "goodbye"
+  - "stop listening"
+system_error_response: "Sorry, something went wrong. Please try again."
+selected_module:
+  ASR: FunASR          # speech-to-text, runs on the server
+  LLM: OpenBotLLM
+  TTS: EdgeTTS         # sends the reply text to Microsoft
+  Memory: nomem
+  Intent: nointent
+LLM:
+  OpenBotLLM:
+    type: openai
+    model_name: openbot
+    url: http://sourceagent:8099/v1
+    api_key: CHANGE_ME_BRIDGE_KEY
+    timeout: 120         # the bridge may stay silent for up to 85 s
+TTS:
+  EdgeTTS:
+    type: edge
+    voice: en-US-AriaNeural
+    output_dir: tmp/
+ASR:
+  FunASR:
+    language: en         # otherwise noise is sometimes heard as Chinese
+VAD:
+  SileroVAD:
+    min_silence_duration_ms: 900   # how long a pause ends your message (the default, 200, cuts you off)

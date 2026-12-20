@@ -1,0 +1,39 @@
+# Voice charm: speech server + OpenBot bridge. Home network only; no router ports.
+# Settings and keys live in Docker volumes, not on the shared drive.
+name: voicecharm
+services:
+  bridge:
+    image: python:3.12-alpine
+    container_name: voicecharm-bridge
+    restart: unless-stopped
+    # OpenBot's MCP server only answers on its own loopback, so share its network.
+    # After sourceagent is re-created by an update: docker compose up -d --force-recreate bridge
+    network_mode: "container:sourceagent"
+    user: "65534:65534"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    command: ["sh", "-c", "set -a; . /app/env; exec python -u /app/bridge.py"]
+    volumes: ["app:/app:ro"]
+  voice:
+    image: ghcr.io/xinnan-tech/xiaozhi-esp32-server:server_latest
+    container_name: voicecharm-voice
+    restart: unless-stopped
+    mem_limit: 4g
+    cpus: 4
+    networks: [openbot]
+    ports:
+      - "0.0.0.0:8000:8000"
+      - "0.0.0.0:8003:8003"
+    volumes:
+      - data:/opt/xiaozhi-esp32-server/data
+      - model:/opt/xiaozhi-esp32-server/models/SenseVoiceSmall
+volumes:
+  app:
+  data:
+  model:
+networks:
+  openbot:
+    name: sourceagent_default
+    external: true
